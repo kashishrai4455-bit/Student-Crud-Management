@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student CRUD System — README</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f0e;
+    --surface: #141714;
+    --border: #2a2e2b;
+    --green: #4eff91;
+    --green-dim: #1a4a2e;
+    --green-glow: rgba(78,255,145,0.12);
+    --amber: #ffb347;
+    --blue: #5bc8ff;
+    --red: #ff6b6b;
+    --text: #c8d4c9;
+    --text-dim: #5a6b5c;
+    --text-bright: #e8f4e9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.04) 2px,
+      rgba(0,0,0,0.04) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 60px 32px 80px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    background: var(--surface);
+    padding: 40px 40px 32px;
+    margin-bottom: 40px;
+    position: relative;
+    animation: fadeSlideIn 0.6s ease both;
+  }
+
+  .hero::before {
+    content: 'README.md';
+    position: absolute;
+    top: -1px;
+    right: 24px;
+    background: var(--green);
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
+    text-transform: uppercase;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border: 1px solid;
+    text-transform: uppercase;
+  }
+  .badge-lang  { border-color: var(--green); color: var(--green); }
+  .badge-type  { border-color: var(--amber); color: var(--amber); }
+  .badge-io    { border-color: var(--blue);  color: var(--blue);  }
+  .badge-file  { border-color: var(--red);   color: var(--red);   }
+
+  .hero h1 {
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700;
+    color: var(--text-bright);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+
+  .hero h1 span { color: var(--green); }
+
+  .hero .subtitle {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text-dim);
+    line-height: 1.6;
+    max-width: 520px;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 32px;
+    animation: fadeSlideIn 0.6s ease both;
+  }
+  .section:nth-child(2) { animation-delay: 0.05s; }
+  .section:nth-child(3) { animation-delay: 0.10s; }
+  .section:nth-child(4) { animation-delay: 0.15s; }
+  .section:nth-child(5) { animation-delay: 0.20s; }
+  .section:nth-child(6) { animation-delay: 0.25s; }
+  .section:nth-child(7) { animation-delay: 0.30s; }
+  .section:nth-child(8) { animation-delay: 0.35s; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .section-header .icon {
+    width: 28px;
+    height: 28px;
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    color: var(--green);
+  }
+
+  .section-header h2 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+
+  .divider {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* ── ABOUT BLOCK ── */
+  .about-text {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+    padding: 20px 24px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-left: 2px solid var(--green-dim);
+  }
+
+  /* ── FEATURES GRID ── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: default;
+  }
+
+  .feature-card:hover {
+    border-color: var(--green);
+    background: var(--green-glow);
+  }
+
+  .feature-op {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #000;
+    background: var(--green);
+    padding: 3px 7px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .feature-op.read  { background: var(--blue); }
+  .feature-op.upd   { background: var(--amber); }
+  .feature-op.del   { background: var(--red); }
+
+  .feature-body strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin-bottom: 4px;
+  }
+
+  .feature-body p {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* ── TECH STACK ── */
+  .tech-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tech-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .tech-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  .tech-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-bright);
+    min-width: 180px;
+  }
+
+  .tech-desc {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ── TERMINAL ── */
+  .terminal {
+    background: #080a08;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--green);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    background: #111411;
+    padding: 9px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .t-red    { background: #ff5f57; }
+  .t-yellow { background: #ffbd2e; }
+  .t-green  { background: #28c940; }
+
+  .t-title {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .terminal-body {
+    padding: 20px 24px;
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .t-comment { color: #3a5c3d; }
+  .t-prompt  { color: var(--green); }
+  .t-cmd     { color: var(--text-bright); }
+  .t-out     { color: var(--text-dim); }
+  .t-success { color: var(--green); }
+
+  /* ── STRUCTURE ── */
+  .file-tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .tree-root { color: var(--amber); font-weight: 600; }
+  .tree-file { color: var(--text); padding-left: 20px; }
+  .tree-file::before { content: '├── '; color: var(--border); }
+  .tree-file:last-child::before { content: '└── '; color: var(--border); }
+  .tree-ext  { color: var(--green); }
+  .tree-note { color: var(--text-dim); font-size: 11px; }
+
+  /* ── OUTCOMES ── */
+  .outcomes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .outcome-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .outcome-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    min-width: 28px;
+  }
+
+  /* ── AUTHOR ── */
+  .author-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .author-avatar {
+    width: 48px;
+    height: 48px;
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--green);
+    flex-shrink: 0;
+  }
+
+  .author-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin-bottom: 3px;
+  }
+
+  .author-handle {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .author-handle a {
+    color: var(--green);
+    text-decoration: none;
+  }
+
+  .author-handle a:hover { text-decoration: underline; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+  }
+
+  .footer .sys { color: var(--green); }
+
+  /* ── ANIM ── */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .hero { padding: 28px 24px; }
+    .container { padding: 32px 20px 60px; }
+    .footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge-row">
+      <span class="badge badge-lang">C Language</span>
+      <span class="badge badge-type">Console App</span>
+      <span class="badge badge-io">File I/O</span>
+      <span class="badge badge-file">CRUD</span>
+    </div>
+    <h1>Student <span>CRUD</span><br>Management System</h1>
+    <p class="subtitle">
+      A lightweight, console-based application written in C that performs
+      full Create, Read, Update, and Delete operations on student records —
+      backed by persistent file storage.
+    </p>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section">
+    <div class="section-header">
+      <div class="icon">§</div>
+      <h2>About</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="about-text">
+      This project demonstrates the fundamentals of systems-level data management using only
+      the C standard library. It implements a complete record lifecycle — from insertion to
+      deletion — using structured file I/O, making it an ideal foundation for understanding
+      how databases and data-driven applications operate at a low level.
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="icon">◈</div>
+      <h2>Features</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-op">CREATE</span>
+        <div class="feature-body">
+          <strong>Add Student Records</strong>
+          <p>Register new students with name, ID, and grade information.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-op read">READ</span>
+        <div class="feature-body">
+          <strong>View All Records</strong>
+          <p>Display the complete list of stored students in a formatted table.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-op upd">UPDATE</span>
+        <div class="feature-body">
+          <strong>Edit Student Details</strong>
+          <p>Modify any field of an existing student record by ID.</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-op del">DELETE</span>
+        <div class="feature-body">
+          <strong>Remove Records</strong>
+          <p>Permanently delete a student entry and persist the change to disk.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TECH STACK -->
+  <div class="section">
+    <div class="section-header">
+      <div class="icon">⚙</div>
+      <h2>Technologies</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="tech-list">
+      <div class="tech-item">
+        <div class="tech-dot"></div>
+        <span class="tech-name">C (C99 / ANSI C)</span>
+        <span class="tech-desc">Core language — no external dependencies</span>
+      </div>
+      <div class="tech-item">
+        <div class="tech-dot"></div>
+        <span class="tech-name">File Handling (stdio.h)</span>
+        <span class="tech-desc">fopen, fread, fwrite, fseek for persistent storage</span>
+      </div>
+      <div class="tech-item">
+        <div class="tech-dot"></div>
+        <span class="tech-name">GCC / Clang Compiler</span>
+        <span class="tech-desc">Compile on Linux, macOS, or Windows (MinGW)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GETTING STARTED -->
+  <div class="section">
+    <div class="section-header">
+      <div class="icon">▶</div>
+      <h2>Getting Started</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="t-dot t-red"></span>
+        <span class="t-dot t-yellow"></span>
+        <span class="t-dot t-green"></span>
+        <span class="t-title">bash — student-crud</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="t-comment"># 1. Clone the repository</span></div>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">git clone https://github.com/KashishRaiI/student-crud.git</span></div>
+        <div><span class="t-out">Cloning into 'student-crud'...</span></div>
+        <br/>
+        <div><span class="t-comment"># 2. Navigate to the project directory</span></div>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">cd student-crud</span></div>
+        <br/>
+        <div><span class="t-comment"># 3. Compile with GCC</span></div>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">gcc main.c -o student_crud</span></div>
+        <br/>
+        <div><span class="t-comment"># 4. Run the executable</span></div>
+        <div><span class="t-prompt">$ </span><span class="t-cmd">./student_crud</span></div>
+        <br/>
+        <div><span class="t-success">✔  Student CRUD Management System running...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT STRUCTURE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="icon">📂</div>
+      <h2>Project Structure</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="file-tree">
+      <div class="tree-root">student-crud/</div>
+      <div class="tree-file"><span class="tree-ext">main.c</span>  <span class="tree-note">— Entry point; menu loop &amp; all CRUD logic</span></div>
+      <div class="tree-file"><span class="tree-ext">data.txt</span> <span class="tree-note">— Flat-file storage for student records</span></div>
+      <div class="tree-file"><span class="tree-ext">README.md</span><span class="tree-note">— Project documentation</span></div>
+    </div>
+  </div>
+
+  <!-- LEARNING OUTCOMES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="icon">🎯</div>
+      <h2>Learning Outcomes</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="outcomes-list">
+      <div class="outcome-item">
+        <span class="outcome-num">01</span>
+        Implementing full CRUD operations in a low-level systems language
+      </div>
+      <div class="outcome-item">
+        <span class="outcome-num">02</span>
+        Persistent data storage using C file I/O (fopen, fwrite, fread, fclose)
+      </div>
+      <div class="outcome-item">
+        <span class="outcome-num">03</span>
+        Structuring programs with structs, functions, and modular control flow
+      </div>
+      <div class="outcome-item">
+        <span class="outcome-num">04</span>
+        Managing record updates by rewriting file state after modifications
+      </div>
+      <div class="outcome-item">
+        <span class="outcome-num">05</span>
+        Building interactive console menus with input validation
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHOR -->
+  <div class="section">
+    <div class="section-header">
+      <div class="icon">👩‍💻</div>
+      <h2>Author</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="author-card">
+      <div class="author-avatar">K</div>
+      <div>
+        <div class="author-name">KashishRaiI</div>
+        <div class="author-handle">
+          GitHub: <a href="https://github.com/KashishRaiI" target="_blank">@KashishRaiI</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span><span class="sys">SYS</span> // Student CRUD Management System — C Language</span>
+    <span>v1.0.0 · MIT License</span>
+  </div>
+
+</div>
+</body>
+</html>
